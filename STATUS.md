@@ -1,25 +1,28 @@
 # Status
 
-**Updated:** 2026-11-28 (Africa/Johannesburg)  
-**Stage:** Hackathon setup
+**Updated:** 2026-11-28 (Africa/Johannesburg)
+**Stage:** Solana MVP implementation
 
 ## Done
-- Created the public repository during the Dev3Pack event: https://github.com/thato899/mandatepay-solana
-- Added MIT license and initial project documentation.
-- Confirmed from the Dev3Pack dashboard that the event runs Nov 27–Dec 1, projects must be open source, and work may start earlier if at least one feature is added during the event.
+
+- Public repository created during the Dev3Pack event with MIT license and planning documents.
+- WSL tool versions reported by Thato: Rust 1.100.1, Solana CLI 3.1.10, Anchor CLI 1.1.2, Node 24.10.0, Yarn 1.22.22.
+- Anchor scaffold generated locally; nested Git removed; root copy compared successfully. Deploy keypair is ignored.
+- PR #5 adds an Anchor 1.1.2 workspace, policy account, PDA SPL token vault, guarded payment, owner revocation and remaining-token withdrawal.
+- `cargo fmt --all -- --check` passed on the branch source.
 
 ## In progress
-- Set up the Windows/WSL development toolchain.
-- Generate the Anchor project and implement the spending policy program.
+
+- Sync program ID from the existing local deploy keypair; build and run local validator tests.
 
 ## Not yet done
-- No Solana program has been implemented or deployed.
-- No program address exists yet.
-- No tests or demo have been run.
-- The project has not been submitted.
 
-## Next actions
-1. Install and verify the toolchain in WSL using docs/development-setup.md.
-2. Initialize the Anchor workspace and record exact tool versions.
-3. Implement the policy state and authorization checks.
-4. Add tests for valid payment, revocation, expiry, recipient mismatch, per-payment cap, and total budget.
+- `cargo check --offline` could not resolve `anchor-lang` because this environment has no cached crate; the program has not been compiled or tested.
+- No devnet program address or transaction evidence exists.
+- No frontend or demo video exists. The project has not been submitted.
+
+## Next actions (deadline first)
+
+1. In WSL: `git fetch origin && git stash push -u -m "generated Anchor scaffold" && git checkout feat/anchor-mvp && anchor keys sync && anchor build`.
+2. Write and run an end-to-end test for allowed payment, wrong agent, wrong recipient, over cap, over budget, expiry, and revocation.
+3. Deploy to devnet, record program address and transaction links, make a short demo, and submit before the dashboard closes.
