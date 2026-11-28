@@ -19,8 +19,14 @@ pub mod mandatepay {
     ) -> Result<()> {
         require!(agent != Pubkey::default(), MandateError::InvalidAddress);
         require!(recipient != Pubkey::default(), MandateError::InvalidAddress);
-        require!(max_payment > 0 && budget >= max_payment, MandateError::InvalidLimit);
-        require!(expires_at > Clock::get()?.unix_timestamp, MandateError::Expired);
+        require!(
+            max_payment > 0 && budget >= max_payment,
+            MandateError::InvalidLimit
+        );
+        require!(
+            expires_at > Clock::get()?.unix_timestamp,
+            MandateError::Expired
+        );
         let policy = &mut ctx.accounts.policy;
         policy.owner = ctx.accounts.owner.key();
         policy.agent = agent;
@@ -39,9 +45,18 @@ pub mod mandatepay {
     pub fn pay(ctx: Context<Pay>, amount: u64) -> Result<()> {
         let policy = &mut ctx.accounts.policy;
         require!(!policy.revoked, MandateError::Revoked);
-        require!(Clock::get()?.unix_timestamp < policy.expires_at, MandateError::Expired);
-        require!(amount > 0 && amount <= policy.max_payment, MandateError::InvalidLimit);
-        let new_spent = policy.spent.checked_add(amount).ok_or(MandateError::Overflow)?;
+        require!(
+            Clock::get()?.unix_timestamp < policy.expires_at,
+            MandateError::Expired
+        );
+        require!(
+            amount > 0 && amount <= policy.max_payment,
+            MandateError::InvalidLimit
+        );
+        let new_spent = policy
+            .spent
+            .checked_add(amount)
+            .ok_or(MandateError::Overflow)?;
         require!(new_spent <= policy.budget, MandateError::OverBudget);
 
         let owner = policy.owner;
