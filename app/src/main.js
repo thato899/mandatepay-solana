@@ -261,7 +261,7 @@ for (const [id, label, action] of [
 ]) $(id).addEventListener('click', () => run(label, action));
 const saved = localStorage.getItem('mandatepay:policy');
 if (saved) { try { const {owner,id} = JSON.parse(saved); remember(pub(owner), id); } catch {} }
-connection.getAccountInfo(PROGRAM).then(info => putStatus(info
-  ? 'Devnet program found. Connect a wallet to begin.', 'success'
-  : 'Program not deployed on devnet yet. The local validator tests pass; deploy the program before using this dashboard.', 'pending'
-)).catch(() => putStatus('Devnet RPC is unavailable. Retry when the network returns.', 'error'));
+connection.getAccountInfo(PROGRAM).then(info => info
+  ? putStatus('Devnet program found. Connect a wallet to begin.', 'success')
+  : putStatus('Program not deployed on devnet yet. The local validator tests pass; deploy the program before using this dashboard.', 'pending')
+).catch(() => putStatus('Devnet RPC is unavailable. Retry when the network returns.', 'error'));
