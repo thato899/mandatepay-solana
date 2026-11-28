@@ -12,6 +12,12 @@ In WSL, run `yarn install --frozen-lockfile`, `anchor build`, and `anchor test -
 
 See [docs/demo.md](docs/demo.md) for deployment and demo steps and [STATUS.md](STATUS.md) for verified results.
 
+## Currency conversion preview
+
+The business admin dashboard includes an indicative currency calculator for USD, ZAR, CNY, EUR, GBP, JPY, INR, CAD, AUD, BRL, CHF, SGD, MXN, KRW, TRY, SEK and NOK. It fetches the latest available USD-based reference rates from [Frankfurter](https://frankfurter.dev/) and shows each rate's publication date and the time the app checked the API. Refresh rates to fetch new publications. On weekends or holidays, published reference rates can be older. The app does not show a calculated figure if rates are unavailable.
+
+This calculator converts displayed fiat reference amounts only. It does **not** trade currencies, lock an executable FX price, change the on-chain SPL token mint, or pay out local bank currency. The mandate remains denominated in raw units of its selected SPL token. The demo mint has zero decimals and no fiat backing. Treat any policy cap or budget in the dashboard as token units, not dollars or rand.
+
 ## Hackathon record
 
 The public repository was created on **Nov 28, 2026**, during the Dev3Pack Global Hackathon. See [planning.md](planning.md).

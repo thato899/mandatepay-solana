@@ -30,6 +30,19 @@ $('app').innerHTML = `
 </section>
 <div id="status" class="notice pending" role="status">Checking the devnet program…</div>
 <main class="grid">
+<section class="card full fx-card" aria-labelledby="fx-heading">
+  <div class="fx-heading"><div><span class="eyebrow">Global planning</span><h2 id="fx-heading">Currency converter</h2></div><span class="fx-tag">Indicative FX reference</span></div>
+  <p>Compare payment budgets across countries. Rates are the latest published reference values, not a live executable trading quote. Mandates still enforce the selected SPL token amount on Solana; this calculator does not exchange or pay out fiat.</p>
+  <div class="fx-controls">
+    <div><label for="fx-amount">Amount</label><input id="fx-amount" type="number" min="0" step="any" value="100" inputmode="decimal" /></div>
+    <div><label for="fx-from">From</label><select id="fx-from"></select></div>
+    <div><label for="fx-to">To</label><select id="fx-to"></select></div>
+    <div class="fx-refresh"><button class="secondary" id="fx-refresh" type="button">Refresh rates</button></div>
+  </div>
+  <div id="fx-result" class="fx-result" role="status" aria-live="polite">Loading reference rates…</div>
+  <small id="fx-source">Source: <a href="https://frankfurter.dev/" target="_blank" rel="noreferrer">Frankfurter</a>, central bank reference rates. Rates may differ from actual exchange quotes and may be older on weekends or holidays.</small>
+</section>
+
 <section class="card">
   <h2><span class="step">1</span> Business admin test token</h2>
   <p>Create a fresh devnet test token and mint 100 units to your connected wallet. This requires free devnet SOL for network fees.</p>
@@ -71,6 +84,92 @@ $('app').innerHTML = `
 </main>
 <footer>Devnet test tokens only. Program <a href="https://explorer.solana.com/address/${PROGRAM.toBase58()}?cluster=devnet" target="_blank" rel="noreferrer">${PROGRAM.toBase58()}</a> · <a href="https://github.com/thato899/mandatepay-solana" target="_blank" rel="noreferrer">Source code</a></footer>
 </div>`;
+
+
+const fxCurrencies = {
+  USD: 'US dollar', ZAR: 'South African rand', CNY: 'Chinese yuan', EUR: 'Euro',
+  GBP: 'British pound', JPY: 'Japanese yen', INR: 'Indian rupee', CAD: 'Canadian dollar',
+  AUD: 'Australian dollar', BRL: 'Brazilian real', CHF: 'Swiss franc', SGD: 'Singapore dollar',
+  MXN: 'Mexican peso', KRW: 'South Korean won', TRY: 'Turkish lira', SEK: 'Swedish krona',
+  NOK: 'Norwegian krone',
+};
+const fxRates = { USD: { rate: 1, date: null } };
+let fxFetchedAt = null;
+for (const id of ['fx-from', 'fx-to']) {
+  const select = $(id);
+  for (const [code, name] of Object.entries(fxCurrencies)) {
+    const option = document.createElement('option');
+    option.value = code;
+    option.textContent = code + ' · ' + name;
+    select.append(option);
+  }
+}
+$('fx-from').value = 'USD';
+$('fx-to').value = 'ZAR';
+
+function renderFx() {
+  const amount = Number($('fx-amount').value);
+  const from = $('fx-from').value, to = $('fx-to').value;
+  const result = $('fx-result');
+  if (!$('fx-amount').value || !Number.isFinite(amount) || amount < 0 || amount > 1000000000) {
+    result.textContent = 'Enter an amount from 0 to 1,000,000,000.';
+    return;
+  }
+  if (from === to) {
+    result.textContent = new Intl.NumberFormat('en', { style: 'currency', currency: from, maximumFractionDigits: 2 }).format(amount)
+      + ' = ' + new Intl.NumberFormat('en', { style: 'currency', currency: to, maximumFractionDigits: 2 }).format(amount)
+      + ' · Same currency';
+    return;
+  }
+  if (!fxRates[from] || !fxRates[to]) {
+    result.textContent = 'Rate unavailable for this currency pair. Refresh or choose another pair.';
+    return;
+  }
+  const rate = fxRates[to].rate / fxRates[from].rate;
+  const converted = amount * rate;
+  const dateFrom = fxRates[from].date, dateTo = fxRates[to].date;
+  const dates = [dateFrom, dateTo].filter(Boolean);
+  const publication = dates.length ? 'Published ' + [...new Set(dates)].join(' / ') : '';
+  const checked = fxFetchedAt ? ' · Checked ' + fxFetchedAt.toLocaleString() : '';
+  result.textContent = new Intl.NumberFormat('en', { style: 'currency', currency: from }).format(amount)
+    + ' ≈ ' + new Intl.NumberFormat('en', { style: 'currency', currency: to }).format(converted)
+    + ' · 1 ' + from + ' ≈ ' + new Intl.NumberFormat('en', { maximumSignificantDigits: 7 }).format(rate)
+    + ' ' + to + (publication ? ' · ' + publication : '') + checked;
+}
+async function refreshFx() {
+  const button = $('fx-refresh');
+  button.disabled = true;
+  $('fx-result').textContent = 'Fetching the latest published reference rates…';
+  try {
+    const quotes = Object.keys(fxCurrencies).filter(code => code !== 'USD').join(',');
+    const response = await fetch('https://api.frankfurter.dev/v2/rates?base=USD&quotes=' + quotes, { cache: 'no-store' });
+    if (!response.ok) throw new Error('Rate service returned HTTP ' + response.status);
+    const rows = await response.json();
+    if (!Array.isArray(rows)) throw new Error('Unexpected rate response');
+    const updated = { USD: { rate: 1, date: null } };
+    for (const row of rows) {
+      if (row.base === 'USD' && Object.hasOwn(fxCurrencies, row.quote)
+        && Number.isFinite(row.rate) && row.rate > 0 && /^\d{4}-\d{2}-\d{2}$/.test(row.date)) {
+        updated[row.quote] = { rate: row.rate, date: row.date };
+      }
+    }
+    if (Object.keys(updated).length < 3) throw new Error('Insufficient currency rates');
+    for (const code of Object.keys(fxRates)) delete fxRates[code];
+    Object.assign(fxRates, updated);
+    fxFetchedAt = new Date();
+    renderFx();
+  } catch (error) {
+    for (const code of Object.keys(fxRates)) delete fxRates[code];
+    fxFetchedAt = null;
+    $('fx-result').textContent = 'Reference rates unavailable. No conversion shown; retry later.';
+    console.error('FX rate request', error);
+  } finally {
+    button.disabled = false;
+  }
+}
+for (const id of ['fx-amount', 'fx-from', 'fx-to']) $(id).addEventListener(id === 'fx-amount' ? 'input' : 'change', renderFx);
+$('fx-refresh').addEventListener('click', refreshFx);
+refreshFx();
 
 function putStatus(message, kind = 'pending') {
   const el = $('status'); el.textContent = message; el.className = 'notice ' + kind;
