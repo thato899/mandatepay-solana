@@ -44,20 +44,7 @@ pub mod mandatepay {
 
     pub fn pay(ctx: Context<Pay>, amount: u64) -> Result<()> {
         let policy = &mut ctx.accounts.policy;
-        require!(!policy.revoked, MandateError::Revoked);
-        require!(
-            Clock::get()?.unix_timestamp < policy.expires_at,
-            MandateError::Expired
-        );
-        require!(
-            amount > 0 && amount <= policy.max_payment,
-            MandateError::InvalidLimit
-        );
-        let new_spent = policy
-            .spent
-            .checked_add(amount)
-            .ok_or(MandateError::Overflow)?;
-        require!(new_spent <= policy.budget, MandateError::OverBudget);
+        let new_spent = policy.authorized_spend(amount, Clock::get()?.unix_timestamp)?;
 
         let owner = policy.owner;
         let id = policy.policy_id.to_le_bytes();
@@ -189,6 +176,69 @@ pub struct Policy {
     pub expires_at: i64,
     pub bump: u8,
     pub revoked: bool,
+}
+
+impl Policy {
+    fn authorized_spend(&self, amount: u64, now: i64) -> Result<u64> {
+        require!(!self.revoked, MandateError::Revoked);
+        require!(now < self.expires_at, MandateError::Expired);
+        require!(amount > 0 && amount <= self.max_payment, MandateError::InvalidLimit);
+        let new_spent = self.spent.checked_add(amount).ok_or(MandateError::Overflow)?;
+        require!(new_spent <= self.budget, MandateError::OverBudget);
+        Ok(new_spent)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn policy() -> Policy {
+        Policy {
+            owner: Pubkey::default(),
+            agent: Pubkey::default(),
+            recipient: Pubkey::default(),
+            mint: Pubkey::default(),
+            policy_id: 1,
+            max_payment: 10,
+            budget: 100,
+            spent: 90,
+            expires_at: 200,
+            bump: 1,
+            revoked: false,
+        }
+    }
+
+    #[test]
+    fn allows_payment_at_limit_and_remaining_budget() {
+        assert_eq!(policy().authorized_spend(10, 199).unwrap(), 100);
+    }
+
+    #[test]
+    fn rejects_zero_and_per_payment_excess() {
+        assert!(policy().authorized_spend(0, 199).is_err());
+        assert!(policy().authorized_spend(11, 199).is_err());
+    }
+
+    #[test]
+    fn rejects_expiry_at_boundary_and_revocation() {
+        assert!(policy().authorized_spend(1, 200).is_err());
+        let mut p = policy();
+        p.revoked = true;
+        assert!(p.authorized_spend(1, 199).is_err());
+    }
+
+    #[test]
+    fn rejects_cumulative_budget_and_overflow() {
+        assert!(policy().authorized_spend(10, 199).is_ok());
+        assert!(policy().authorized_spend(11, 199).is_err());
+        let mut p = policy();
+        p.spent = 99;
+        assert!(p.authorized_spend(2, 199).is_err());
+        p.spent = u64::MAX;
+        p.budget = u64::MAX;
+        assert!(p.authorized_spend(1, 199).is_err());
+    }
 }
 
 #[error_code]
