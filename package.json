@@ -2,7 +2,7 @@
   "name": "mandatepay-solana",
   "private": true,
   "scripts": {
-    "test": "mocha --import tsx --timeout 120000 tests/*.test.ts"
+    "test": "node --import tsx ./node_modules/mocha/bin/mocha.js --timeout 120000 tests/*.test.ts"
   },
   "devDependencies": {
     "@anchor-lang/core": "1.1.2",
