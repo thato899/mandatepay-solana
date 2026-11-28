@@ -1,0 +1,37 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+:root{font-family:'DM Sans',sans-serif;color:#e8f3f2;background:#0b1421;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;min-width:320px}button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:12px 18px;background:#70e9bc;color:#06251e;font-weight:700}
+button:hover{background:#a4f5d6}button:disabled{opacity:.5;cursor:not-allowed}
+a{color:#70e9bc}small,.muted{color:#a9bfca}
+.shell{max-width:1180px;margin:auto;padding:26px 24px 80px}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid #253747;padding-bottom:22px}
+.brand{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;letter-spacing:-.05em}.brand span{color:#70e9bc}
+.badge{border:1px solid #3b655a;border-radius:100px;padding:8px 12px;color:#a9f5d9;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.walletbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hero{padding:64px 0 38px;max-width:800px}
+.eyebrow{color:#70e9bc;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;letter-spacing:-.045em}
+h1{font-size:clamp(42px,6vw,74px);line-height:1.02;margin:14px 0 20px}
+h1 em{color:#70e9bc;font-style:normal}
+.hero p{color:#b6cad1;font-size:18px;line-height:1.6}
+.notice{padding:14px 18px;border-radius:12px;border:1px solid #57705d;background:#1c342f;margin:16px 0;color:#c9f4df}
+.notice.error{border-color:#a85a68;background:#402633;color:#ffe3e5}
+.notice.pending{border-color:#526d8e;background:#202f47}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{border:1px solid #263a49;border-radius:18px;background:#121f2e;padding:26px}
+.card h2{font-size:24px;margin:4px 0 10px}.card p{color:#b6cad1;line-height:1.55}
+.card.full{grid-column:1/-1}
+.step{display:inline-grid;place-items:center;width:28px;height:28px;border:1px solid #70e9bc;border-radius:50%;color:#70e9bc;margin-right:9px;font-size:13px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;color:#c5d6d8;font-size:13px;font-weight:700;margin:14px 0 6px}
+input{width:100%;padding:12px 13px;background:#0c1826;color:white;border:1px solid #365061;border-radius:10px;outline:0}
+input:focus{border-color:#70e9bc}input::placeholder{color:#738c99}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.secondary{background:#253d4b;color:#e6f2f2}.secondary:hover{background:#355668}
+.danger{background:#f8aab2;color:#3b161f}.danger:hover{background:#ffc5ca}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.stat{background:#0c1928;padding:16px;border-radius:12px}.stat b{display:block;font-size:21px;margin-top:8px;overflow-wrap:anywhere}.stat small{text-transform:uppercase;letter-spacing:.1em}
+code{overflow-wrap:anywhere;color:#c2f7e0}
+footer{margin-top:36px;color:#849fad;font-size:13px}
+@media(max-width:760px){.grid,.fields,.stats{grid-template-columns:1fr}.card.full{grid-column:auto}.shell{padding:18px}.hero{padding:40px 0 24px}header{align-items:flex-start;flex-direction:column}}
