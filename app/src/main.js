@@ -21,38 +21,38 @@ $('app').innerHTML = `
 <div class="shell">
 <header>
   <div class="brand">Mandate<span>Pay</span> <span class="badge">Solana devnet</span></div>
-  <div class="walletbar"><small id="wallet-address">Wallet disconnected</small><button id="connect">Connect wallet</button></div>
+  <div class="walletbar"><small id="wallet-address">Business admin wallet disconnected</small><button id="connect">Connect admin wallet</button></div>
 </header>
 <section class="hero">
-  <span class="eyebrow">A human defined limit for an agent</span>
-  <h1>Give an agent a mandate. <em>Keep control.</em></h1>
-  <p>Set the recipient, token, expiry and spending limits on Solana. Fund a program vault, let the authorized agent request payment, and revoke the mandate whenever you want.</p>
+  <span class="eyebrow">Business admin dashboard · Solana devnet</span>
+  <h1>Set the limits. <em>Keep control.</em></h1>
+  <p>Connect the business admin wallet to define an agent, approved recipient, token, per-payment cap, total budget, and expiry. The admin funds the vault and can revoke the mandate. Every agent payment is checked on-chain.</p>
 </section>
 <div id="status" class="notice pending" role="status">Checking the devnet program…</div>
 <main class="grid">
 <section class="card">
-  <h2><span class="step">1</span> Demo token</h2>
+  <h2><span class="step">1</span> Business admin test token</h2>
   <p>Create a fresh devnet test token and mint 100 units to your connected wallet. This requires free devnet SOL for network fees.</p>
   <div class="actions"><button id="mint-demo">Create 100 test tokens</button></div>
   <label for="mint">Token mint address</label><input id="mint" placeholder="Paste a devnet SPL token mint" />
   <small>Use a fresh test mint or an existing devnet SPL mint you own.</small>
 </section>
 <section class="card">
-  <h2><span class="step">2</span> Set mandate</h2>
-  <p>Policy ID is unique for your wallet. Agent and recipient may be the same wallet for a quick demo; use separate wallets to demonstrate delegation.</p>
+  <h2><span class="step">2</span> Set payment limits</h2>
+  <p>The connected business admin signs and owns this on-chain policy. Set one agent signer and approved recipient, then choose the limits. A new policy ID creates a separate mandate; to change an existing policy, revoke it and create a new one.</p>
   <div class="fields"><div><label for="policy-id">Policy ID</label><input id="policy-id" type="number" min="0" value="1" /></div><div><label for="hours">Expires in hours</label><input id="hours" type="number" min="1" value="24" /></div></div>
   <label for="agent">Agent wallet</label><input id="agent" placeholder="Authorized signer" />
   <label for="recipient">Recipient wallet</label><input id="recipient" placeholder="Only this wallet may receive tokens" />
   <div class="fields"><div><label for="max-payment">Max per payment (tokens)</label><input id="max-payment" type="number" min="1" value="10" /></div><div><label for="budget">Total budget (tokens)</label><input id="budget" type="number" min="1" value="20" /></div></div>
-  <div class="actions"><button id="create">Create policy</button></div>
+  <p id="limit-preview" class="limit-preview" role="status">Set a cap and budget to preview the mandate.</p><div class="actions"><button id="create">Create policy with these limits</button></div>
 </section>
 <section class="card full">
-  <h2><span class="step">3</span> Inspect and fund</h2>
-  <p>Any wallet can inspect a public policy. Only its owner can transfer test tokens into the vault or revoke it. Keep the owner address when switching to the agent wallet.</p>
-  <div class="fields"><div><label for="owner">Policy owner wallet</label><input id="owner" placeholder="Owner public address" /></div><div><label for="lookup-id">Policy ID to inspect</label><input id="lookup-id" type="number" min="0" value="1" /></div></div>
+  <h2><span class="step">3</span> Monitor and fund mandate</h2>
+  <p>Anyone can inspect the public policy. The business admin wallet can fund its vault or revoke it. Keep the admin address when switching to the agent wallet.</p>
+  <div class="fields"><div><label for="owner">Business admin wallet</label><input id="owner" placeholder="Owner public address" /></div><div><label for="lookup-id">Policy ID to inspect</label><input id="lookup-id" type="number" min="0" value="1" /></div></div>
   <div class="actions"><button class="secondary" id="load">Load policy</button><button id="fund">Fund vault with budget</button></div>
   <div id="policy-view" hidden>
-    <div class="stats"><div class="stat"><small>Status</small><b id="active"></b></div><div class="stat"><small>Vault tokens</small><b id="balance"></b></div><div class="stat"><small>Spent / budget</small><b id="spent"></b></div><div class="stat"><small>Per payment cap</small><b id="cap"></b></div></div>
+    <div class="stats"><div class="stat"><small>Status</small><b id="active"></b></div><div class="stat"><small>Vault tokens</small><b id="balance"></b></div><div class="stat"><small>Spent / budget</small><b id="spent"></b></div><div class="stat"><small>Remaining budget</small><b id="remaining"></b></div><div class="stat"><small>Per payment cap</small><b id="cap"></b></div></div>
     <p>Policy <code id="policy-address"></code><br>Agent <code id="agent-address"></code><br>Recipient <code id="recipient-address"></code><br>Mint <code id="mint-address"></code><br>Expires <strong id="expiry"></strong></p>
   </div>
 </section>
@@ -65,7 +65,7 @@ $('app').innerHTML = `
 </section>
 <section class="card">
   <h2><span class="step">5</span> Revoke</h2>
-  <p>Reconnect the owner wallet to revoke the mandate and withdraw the vault's remaining tokens. Completed spend remains visible in the policy.</p>
+  <p>Reconnect the business admin wallet to revoke this mandate and withdraw the vault's remaining test tokens. Completed spend remains visible.</p>
   <div class="actions"><button class="danger" id="revoke">Revoke and withdraw</button></div>
 </section>
 </main>
@@ -150,9 +150,9 @@ async function connect() {
   if (!available.length) throw new Error('Install a Solana browser wallet such as Phantom or Solflare and select devnet');
   wallet = available.find(x => x.isPhantom) || available[0];
   const response = await wallet.connect();
-  if (!wallet.publicKey && response.publicKey) throw new Error('Wallet connection did not expose a public key');
+  if (!wallet.publicKey && !response?.publicKey) throw new Error('Wallet connection did not expose a public key');
   $('wallet-address').textContent = wallet.publicKey.toBase58().slice(0, 7) + '…' + wallet.publicKey.toBase58().slice(-6);
-  $('connect').textContent = 'Switch / reconnect wallet';
+  $('connect').textContent = 'Switch admin / agent wallet';
   if (!$('owner').value) $('owner').value = wallet.publicKey.toBase58();
   if (!$('agent').value) $('agent').value = wallet.publicKey.toBase58();
   if (!$('recipient').value) $('recipient').value = wallet.publicKey.toBase58();
@@ -209,6 +209,7 @@ async function loadPolicy() {
   $('policy-view').hidden = false;
   $('active').textContent = state.revoked ? 'Revoked' : Date.now()/1000 >= state.expires ? 'Expired' : 'Active';
   $('spent').textContent = state.spent + ' / ' + state.budget;
+  $('remaining').textContent = String(state.budget - state.spent);
   $('cap').textContent = String(state.max);
   $('expiry').textContent = new Date(state.expires*1000).toLocaleString();
   $('policy-address').textContent = policy.toBase58();
@@ -223,10 +224,11 @@ async function loadPolicy() {
 function policy() { if (!currentPolicy) throw new Error('Load a policy first'); return currentPolicy; }
 async function fund() {
   const p = policy(), w = provider();
-  if (!w.publicKey.equals(p.owner)) throw new Error('Connect the policy owner wallet to fund the vault');
+  if (!w.publicKey.equals(p.owner)) throw new Error('Connect the business admin wallet to fund the vault');
   const ata = getAssociatedTokenAddressSync(p.mint, w.publicKey);
-  const amount = p.budget - p.spent;
-  if (amount <= 0n) throw new Error('No remaining budget to fund');
+  const vaultBalance = (await getAccount(connection, p.vault)).amount;
+  const amount = p.budget - p.spent - vaultBalance;
+  if (amount <= 0n) throw new Error('Vault already covers the remaining budget');
   const sig = await send([createTransferInstruction(ata, p.vault, w.publicKey, amount)]);
   await loadPolicy(); return sig;
 }
@@ -245,7 +247,7 @@ async function pay() {
 }
 async function revoke() {
   const p = policy(), w = provider();
-  if (!w.publicKey.equals(p.owner)) throw new Error('Connect the policy owner wallet to revoke');
+  if (!w.publicKey.equals(p.owner)) throw new Error('Connect the business admin wallet to revoke');
   const ata = getAssociatedTokenAddressSync(p.mint, w.publicKey);
   const ixs = [];
   if (!(await connection.getAccountInfo(ata))) ixs.push(createAssociatedTokenAccountInstruction(w.publicKey, ata, w.publicKey, p.mint));
@@ -254,6 +256,17 @@ async function revoke() {
   ]));
   const sig = await send(ixs); await loadPolicy(); return sig;
 }
+function previewLimits() {
+  const capText = $('max-payment').value, budgetText = $('budget').value;
+  const cap = /^[0-9]+$/.test(capText) ? BigInt(capText) : 0n;
+  const budget = /^[0-9]+$/.test(budgetText) ? BigInt(budgetText) : 0n;
+  const hours = Number($('hours').value);
+  $('limit-preview').textContent = cap > 0n && budget >= cap && Number.isInteger(hours) && hours >= 1 && hours <= 8760
+    ? `Admin approval: up to ${cap} tokens per payment, ${budget} tokens total, expires in ${hours} hour${hours === 1 ? '' : 's'}.`
+    : 'Enter a positive cap, a budget at least as large as the cap, and an expiry from 1 to 8760 hours.';
+}
+for (const id of ['max-payment', 'budget', 'hours']) $(id).addEventListener('input', previewLimits);
+previewLimits();
 for (const [id, label, action] of [
   ['connect','Wallet connection',connect], ['mint-demo','Demo token creation',demoMint],
   ['create','Policy creation',createPolicy], ['load','Policy lookup',loadPolicy],
