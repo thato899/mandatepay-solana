@@ -182,8 +182,14 @@ impl Policy {
     fn authorized_spend(&self, amount: u64, now: i64) -> Result<u64> {
         require!(!self.revoked, MandateError::Revoked);
         require!(now < self.expires_at, MandateError::Expired);
-        require!(amount > 0 && amount <= self.max_payment, MandateError::InvalidLimit);
-        let new_spent = self.spent.checked_add(amount).ok_or(MandateError::Overflow)?;
+        require!(
+            amount > 0 && amount <= self.max_payment,
+            MandateError::InvalidLimit
+        );
+        let new_spent = self
+            .spent
+            .checked_add(amount)
+            .ok_or(MandateError::Overflow)?;
         require!(new_spent <= self.budget, MandateError::OverBudget);
         Ok(new_spent)
     }
@@ -262,4 +268,3 @@ pub enum MandateError {
     #[msg("Invalid wallet address")]
     InvalidAddress,
 }
-
