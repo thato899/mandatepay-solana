@@ -1,7 +1,7 @@
 # Status
 
 **Updated:** 2026-11-28 (Africa/Johannesburg)
-**Stage:** Local MVP verified; devnet deployment and hackathon submission pending
+**Stage:** Devnet program and CLI end-to-end flow verified; submission pending
 
 ## Verified
 
@@ -14,8 +14,9 @@
 
 ## Remaining
 
-- WSL devnet wallet `5fVQa9aDJXMMhdYTGXYdBdrRh1gowsuxuwiEexMKeiWZ` has 0 SOL. Public RPC CLI airdrops failed; free devnet SOL must be requested by the wallet holder through a faucet.
-- Deploy program to devnet and confirm `solana program show`; then test dashboard end to end against the deployed program.
-- Record transaction links and a short genuine demo video. Prepare and submit the Dev3Pack project entry before the dashboard deadline. No video or submission is yet claimed.
+- Devnet wallet received 10 free test SOL via the faucet. The program deployed successfully and `solana program show --url devnet` confirmed it at slot 527308401.
+- `scripts/devnet-demo.ts` passed a real devnet flow: mint, policy, fund 30, pay 10, reject 11 over cap, revoke, and return 20. See [transaction evidence](docs/devnet-evidence.md).
+- The dashboard still needs a real browser wallet transaction; CLI end-to-end is verified.
+- Record a short genuine demo video. Upload the logo and banner, add links, and submit the Dev3Pack project entry. No video or final submission is yet claimed.
 
 See [docs/demo.md](docs/demo.md) for the exact deployment and recording sequence.
