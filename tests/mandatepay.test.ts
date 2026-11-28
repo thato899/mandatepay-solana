@@ -68,7 +68,7 @@ describe("MandatePay token policy", () => {
     assert.equal((await getAccount(provider.connection, vault)).amount, 30n);
   });
 
-  it("rejects a wrong agent, mint, recipient, and per-payment excess" async () => {
+  it("rejects a wrong agent, mint, recipient, and per-payment excess", async () => {
     await assert.rejects(program.methods.pay(new anchor.BN(1)).accountsPartial({
       ...accounts(), agent: stranger.publicKey,
     }).signers([stranger]).rpc());
