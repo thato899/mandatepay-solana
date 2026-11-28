@@ -1,22 +1,18 @@
 # MandatePay
 
-**A Solana-based spending mandate prototype for bounded AI-agent payments.**
+**A Solana spending mandate prototype for bounded AI-agent payments.**
 
-MandatePay is a Dev3Pack hackathon project concept. A user defines a spending policy; an AI agent can request a payment, while the Solana program is intended to enforce the policy on-chain. The program, frontend, and demo have not been implemented or deployed yet.
+The owner creates an on-chain policy for one agent, token mint, and recipient. The agent may pay from a program-controlled SPL token vault only while the policy is active and within its per-payment and total spending limits. The owner can revoke the policy and withdraw the remaining tokens.
 
-## Intended MVP
-- Owner defines an agent, recipient, token mint, per-payment limit, total budget, expiry, and revocation control.
-- Agent requests a payment.
-- The Solana program validates the request and transfers only when all policy checks pass.
-- The demo shows one allowed payment and rejected requests for invalid policy conditions.
+The Anchor program is implemented in [programs/mandatepay/src/lib.rs](programs/mandatepay/src/lib.rs). It builds and passes local policy and token-transfer tests. It has not been deployed to devnet. Program ID: `J9HdimPnLihh77kyJcvFVWvRrCVPuaB3wHaovCZoVccw`; the corresponding deploy keypair stays ignored locally.
 
-## Current state
+## Build next
 
-See [STATUS.md](STATUS.md) for what is complete and what remains. Development setup for Windows 11 + WSL is in [docs/development-setup.md](docs/development-setup.md). The proposed flow and trust boundary are in [docs/architecture.md](docs/architecture.md).
+Follow [docs/build-now.md](docs/build-now.md) in WSL. Use `anchor build`, `cargo test -p mandatepay --lib`, and `anchor test --validator legacy` to reproduce the checks before devnet deployment. See [STATUS.md](STATUS.md) for the remaining work.
 
 ## Hackathon record
 
-The public repository was created on **Nov 28, 2026**, during the Dev3Pack Global Hackathon (Nov 27–Dec 1, 2026). The event requires an open-source project. The dashboard allows projects started earlier if at least one feature is added during the event. See [planning.md](planning.md).
+The public repository was created on **Nov 28, 2026**, during the Dev3Pack Global Hackathon. See [planning.md](planning.md).
 
 ## License
 

@@ -1,0 +1,22 @@
+[package]
+name = "mandatepay"
+version = "0.1.0"
+description = "On-chain spending limits for an authorized agent"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "mandatepay"
+
+[features]
+default = []
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+cpi = ["no-entrypoint"]
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+
+[dependencies]
+anchor-lang = "=1.1.2"
+anchor-spl = "=1.1.2"
+

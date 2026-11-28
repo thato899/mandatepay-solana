@@ -1,0 +1,21 @@
+[toolchain]
+anchor_version = "1.1.2"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+mandatepay = "J9HdimPnLihh77kyJcvFVWvRrCVPuaB3wHaovCZoVccw"
+
+[programs.localnet]
+mandatepay = "J9HdimPnLihh77kyJcvFVWvRrCVPuaB3wHaovCZoVccw"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[hooks]
+
+[scripts]
+test = "yarn test"
