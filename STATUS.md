@@ -15,15 +15,16 @@
 
 ## In progress
 
-- Write and run an end-to-end local token transfer test, then deploy to devnet.
+- Deploy the verified program to devnet, record the program address and transaction evidence, and prepare the hackathon demo.
 
 ## Not yet done
 
-- The policy unit tests passed, but no on-chain SPL token transfer integration test has run. `anchor test` without a configured integration suite only rebuilt the program.
+- `anchor test --validator legacy` passed in WSL: 3 integration tests, 0 failures, including vault funding, rejected agent/recipient/cap attempts, authorized payment, owner withdrawal, and post-revocation rejection.
+- `cargo test -p mandatepay --lib` passed: 5 tests, 0 failures.
+- Test wallet at `~/.config/solana/id.json` is local and untracked; no seed phrase or deploy keypair is in Git.
 - No devnet program address or transaction evidence exists.
 - No frontend or demo video exists. The project has not been submitted.
 
 ## Next actions (deadline first)
 
-1. Add an end-to-end test for initialize, funding, allowed payment, wrong agent/recipient, and owner withdrawal.
-2. Deploy to devnet, record program address and transaction links, make a short demo, and submit before the dashboard closes.
+1. Deploy to devnet, record the program address and transaction links, make a short demo, and submit before the dashboard closes.
