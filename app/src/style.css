@@ -30,8 +30,10 @@ input:focus{border-color:#70e9bc}input::placeholder{color:#738c99}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 .secondary{background:#253d4b;color:#e6f2f2}.secondary:hover{background:#355668}
 .danger{background:#f8aab2;color:#3b161f}.danger:hover{background:#ffc5ca}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:22px 0}
 .stat{background:#0c1928;padding:16px;border-radius:12px}.stat b{display:block;font-size:21px;margin-top:8px;overflow-wrap:anywhere}.stat small{text-transform:uppercase;letter-spacing:.1em}
 code{overflow-wrap:anywhere;color:#c2f7e0}
 footer{margin-top:36px;color:#849fad;font-size:13px}
 @media(max-width:760px){.grid,.fields,.stats{grid-template-columns:1fr}.card.full{grid-column:auto}.shell{padding:18px}.hero{padding:40px 0 24px}header{align-items:flex-start;flex-direction:column}}
+
+.limit-preview{padding:12px 14px;border:1px solid #365d56;border-radius:10px;background:#16302d;color:#c9f4df!important;font-size:13px}
