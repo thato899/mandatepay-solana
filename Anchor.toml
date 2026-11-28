@@ -16,3 +16,6 @@ cluster = "localnet"
 wallet = "~/.config/solana/id.json"
 
 [hooks]
+
+[scripts]
+test = "yarn test"
