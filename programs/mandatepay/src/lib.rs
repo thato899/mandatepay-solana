@@ -2,7 +2,7 @@ use anchor_lang::prelude::*;
 use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 
 // Run `anchor keys sync` after copying this workspace into the generated local scaffold.
-declare_id!("11111111111111111111111111111111");
+declare_id!("J9HdimPnLihh77kyJcvFVWvRrCVPuaB3wHaovCZoVccw");
 
 #[program]
 pub mod mandatepay {

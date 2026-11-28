@@ -3,14 +3,16 @@ anchor_version = "1.1.2"
 
 [features]
 resolution = true
-
-[programs.localnet]
-mandatepay = "11111111111111111111111111111111"
+skip-lint = false
 
 [programs.devnet]
-mandatepay = "11111111111111111111111111111111"
+mandatepay = "J9HdimPnLihh77kyJcvFVWvRrCVPuaB3wHaovCZoVccw"
+
+[programs.localnet]
+mandatepay = "J9HdimPnLihh77kyJcvFVWvRrCVPuaB3wHaovCZoVccw"
 
 [provider]
-cluster = "Localnet"
+cluster = "localnet"
 wallet = "~/.config/solana/id.json"
 
+[hooks]
