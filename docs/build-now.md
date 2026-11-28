@@ -1,20 +1,19 @@
-# Build the Solana MVP
+# Build MandatePay in WSL
 
-The on-chain program is in `programs/mandatepay/src/lib.rs`. It uses Anchor 1.1.2 and the legacy SPL Token program. The checked-in program ID is a placeholder; the private deploy keypair stays in ignored `target/deploy/mandatepay-keypair.json`.
+The program lives in `programs/mandatepay/src/lib.rs`. It uses Anchor 1.1.2 and the legacy SPL Token program. Its configured program ID is `J9HdimPnLihh77kyJcvFVWvRrCVPuaB3wHaovCZoVccw`; the matching deploy keypair remains ignored at `target/deploy/mandatepay-keypair.json`.
 
-In WSL, from `~/src/mandatepay-solana`:
+From `~/src/mandatepay-solana`:
 
 ```bash
-git fetch origin
-git stash push -u -m "generated Anchor scaffold"
-git checkout feat/anchor-mvp
-anchor keys sync
+git switch main
+git pull --ff-only
+yarn install --frozen-lockfile
 anchor build
+cargo test -p mandatepay --lib
+anchor test --validator legacy
+yarn build
 ```
 
-The stash preserves the generated scaffold and clears its untracked paths for checkout. The ignored `target/deploy/mandatepay-keypair.json` stays in place. `anchor keys sync` updates both `Anchor.toml` and `declare_id!` to match that keypair; commit those two updated text files. Never commit the keypair or a seed phrase.
+Anchor's default Surfpool validator did not start in this WSL session, so use `--validator legacy`. The local integration suite covers the policy and token transfer path. `yarn dev` starts the dashboard at `http://localhost:5173`.
 
-Install JavaScript test dependencies with `yarn install --frozen-lockfile`, then run `anchor test --validator legacy`. Anchor 1.1.2 defaults to Surfpool, which failed to start in this WSL session; the legacy Solana validator passed the integration suite. If the local test wallet is missing, create one privately with `solana-keygen new --no-bip39-passphrase --silent --outfile ~/.config/solana/id.json`. For devnet, set the cluster to Devnet in `Anchor.toml`, run `solana config set --url devnet`, and deploy only after local validation. No mainnet funds are needed.
-
-The vault is a PDA token account. The owner transfers test tokens to the vault after `initialize_policy`; an authorized agent calls `pay`; the owner calls `revoke_and_withdraw` to recover remaining tokens. The recipient is a wallet address and the destination is its token account for the configured mint. A revoked policy cannot be reused.
-
+The owner transfers devnet test tokens to the program's PDA vault after creating the policy. The configured agent signs a payment. The owner may revoke and withdraw remaining tokens. See [demo.md](demo.md) for devnet deployment, wallet setup, and the short demo flow. Do not commit either local wallet or deploy keypair.
