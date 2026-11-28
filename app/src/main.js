@@ -1,4 +1,6 @@
 import './style.css';
+import { Buffer } from 'buffer';
+window.Buffer = Buffer;
 import { Connection, PublicKey, Keypair, SystemProgram, Transaction, TransactionInstruction } from '@solana/web3.js';
 import {
   TOKEN_PROGRAM_ID, ASSOCIATED_TOKEN_PROGRAM_ID, MINT_SIZE,
@@ -148,7 +150,7 @@ async function connect() {
   if (!available.length) throw new Error('Install a Solana browser wallet such as Phantom or Solflare and select devnet');
   wallet = available.find(x => x.isPhantom) || available[0];
   const response = await wallet.connect();
-  wallet.publicKey = response.publicKey || wallet.publicKey;
+  if (!wallet.publicKey && response.publicKey) throw new Error('Wallet connection did not expose a public key');
   $('wallet-address').textContent = wallet.publicKey.toBase58().slice(0, 7) + '…' + wallet.publicKey.toBase58().slice(-6);
   $('connect').textContent = 'Switch / reconnect wallet';
   if (!$('owner').value) $('owner').value = wallet.publicKey.toBase58();
