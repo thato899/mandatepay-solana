@@ -65,7 +65,7 @@ pub mod mandatepay {
         let signer: &[&[u8]] = &[b"policy", owner.as_ref(), id.as_ref(), bump.as_ref()];
         token::transfer_checked(
             CpiContext::new_with_signer(
-                ctx.accounts.token_program.to_account_info(),
+                ctx.accounts.token_program.key(),
                 TransferChecked {
                     from: ctx.accounts.vault.to_account_info(),
                     mint: ctx.accounts.mint.to_account_info(),
@@ -92,7 +92,7 @@ pub mod mandatepay {
             let signer: &[&[u8]] = &[b"policy", owner.as_ref(), id.as_ref(), bump.as_ref()];
             token::transfer_checked(
                 CpiContext::new_with_signer(
-                    ctx.accounts.token_program.to_account_info(),
+                    ctx.accounts.token_program.key(),
                     TransferChecked {
                         from: ctx.accounts.vault.to_account_info(),
                         mint: ctx.accounts.mint.to_account_info(),
