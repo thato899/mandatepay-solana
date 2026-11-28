@@ -2,7 +2,9 @@
   "name": "mandatepay-solana",
   "private": true,
   "scripts": {
-    "test": "node --import tsx ./node_modules/mocha/bin/mocha.js --timeout 120000 tests/*.test.ts"
+    "test": "node --import tsx ./node_modules/mocha/bin/mocha.js --timeout 120000 tests/*.test.ts",
+    "dev": "vite app --host 0.0.0.0",
+    "build": "vite build app --outDir ../dist"
   },
   "devDependencies": {
     "@anchor-lang/core": "1.1.2",
@@ -10,6 +12,8 @@
     "@solana/web3.js": "^1.98.4",
     "mocha": "^11.7.4",
     "tsx": "^4.20.6",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vite": "^7.2.4",
+    "buffer": "^6.0.3"
   }
 }
